@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modern Calculator</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Segoe UI,sans-serif;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#4f46e5,#9333ea,#06b6d4);
+    overflow:hidden;
+}
+
+body::before{
+    content:'';
+    position:absolute;
+    width:500px;
+    height:500px;
+    background:#ffffff22;
+    border-radius:50%;
+    top:-150px;
+    left:-150px;
+    filter:blur(40px);
+}
+
+body::after{
+    content:'';
+    position:absolute;
+    width:400px;
+    height:400px;
+    background:#00e5ff22;
+    border-radius:50%;
+    bottom:-100px;
+    right:-100px;
+    filter:blur(50px);
+}
+
+.calculator{
+    width:370px;
+    background:rgba(255,255,255,.12);
+    backdrop-filter:blur(18px);
+    border:1px solid rgba(255,255,255,.2);
+    border-radius:30px;
+    padding:20px;
+    box-shadow:0 20px 45px rgba(0,0,0,.35);
+}
+
+.history{
+    color:#ddd;
+    min-height:28px;
+    text-align:right;
+    font-size:18px;
+    overflow:hidden;
+}
+
+.display{
+    width:100%;
+    height:70px;
+    border:none;
+    background:transparent;
+    color:#fff;
+    text-align:right;
+    font-size:42px;
+    outline:none;
+    margin:8px 0 18px;
+}
+
+.buttons{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:14px;
+}
+
+button{
+    height:70px;
+    border:none;
+    border-radius:18px;
+    font-size:24px;
+    cursor:pointer;
+    color:white;
+    background:rgba(255,255,255,.12);
+    transition:.25s;
+    box-shadow:0 6px 15px rgba(0,0,0,.15);
+}
+
+button:hover{
+    transform:translateY(-3px);
+    background:rgba(255,255,255,.22);
+}
+
+button:active{
+    transform:scale(.94);
+}
+
+.operator{
+    background:#ff8c00;
+}
+
+.operator:hover{
+    background:#ff9f1c;
+}
+
+.equal{
+    background:#00c853;
+    grid-column:span 2;
+}
+
+.equal:hover{
+    background:#00e676;
+}
+
+.clear{
+    background:#ef4444;
+}
+
+.clear:hover{
+    background:#ff5252;
+}
+
+.delete{
+    background:#3b82f6;
+}
+
+.delete:hover{
+    background:#60a5fa;
+}
+
+.footer{
+    text-align:center;
+    margin-top:15px;
+    color:#ddd;
+    font-size:13px;
+}
+</style>
+</head>
+<body>
+
+<div class="calculator">
+
+<div class="history" id="history"></div>
+
+<input type="text" class="display" id="display" readonly>
+
+<div class="buttons">
+
+<button class="clear" onclick="clearDisplay()">AC</button>
+<button class="delete" onclick="del()">DEL</button>
+<button class="operator" onclick="append('%')">%</button>
+<button class="operator" onclick="append('/')">÷</button>
+
+<button onclick="append('7')">7</button>
+<button onclick="append('8')">8</button>
+<button onclick="append('9')">9</button>
+<button class="operator" onclick="append('*')">×</button>
+
+<button onclick="append('4')">4</button>
+<button onclick="append('5')">5</button>
+<button onclick="append('6')">6</button>
+<button class="operator" onclick="append('-')">−</button>
+
+<button onclick="append('1')">1</button>
+<button onclick="append('2')">2</button>
+<button onclick="append('3')">3</button>
+<button class="operator" onclick="append('+')">+</button>
+
+<button onclick="append('0')">0</button>
+<button onclick="append('.')">.</button>
+<button onclick="append('(')">(</button>
+<button onclick="append(')')">)</button>
+
+<button class="equal" onclick="calculate()">=</button>
+
+</div>
+
+<div class="footer">
+Modern Calculator • HTML CSS JavaScript
+</div>
+
+</div>
+
+<script>
+
+const display=document.getElementById("display");
+const history=document.getElementById("history");
+
+function append(value){
+    display.value+=value;
+}
+
+function clearDisplay(){
+    display.value="";
+    history.innerHTML="";
+}
+
+function del(){
+    display.value=display.value.slice(0,-1);
+}
+
+function calculate(){
+
+    try{
+
+        let expression=display.value.replace(/%/g,"/100");
+
+        let result=Function("return "+expression)();
+
+        history.innerHTML=display.value+" =";
+
+        display.value=result;
+
+    }
+
+    catch{
+
+        display.value="Error";
+
+        setTimeout(()=>{
+            display.value="";
+        },1000);
+    }
+
+}
+
+document.addEventListener("keydown",(e)=>{
+
+    const key=e.key;
+
+    if((key>='0' && key<='9') ||
+        ['+','-','*','/','.','(',')','%'].includes(key))
+    {
+        append(key);
+    }
+
+    if(key==="Enter")
+    {
+        e.preventDefault();
+        calculate();
+    }
+
+    if(key==="Backspace")
+    {
+        del();
+    }
+
+    if(key==="Delete")
+    {
+        clearDisplay();
+    }
+
+    if(key==="Escape")
+    {
+        clearDisplay();
+    }
+
+});
+
+</script>
+
+</body>
+</html>
